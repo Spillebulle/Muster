@@ -27,7 +27,7 @@ use egui::Color32;
 /// A straight RGBA8 buffer, top-left origin, no stride.
 ///
 /// Small enough to be worth having rather than reaching for an image crate: the
-/// largest thing drawn through it is a 1354 x 461 banner, and the only
+/// largest thing drawn through it is a 2400 x 500 banner, and the only
 /// operations are "fill" and "blend one pixel".
 pub struct Image {
     pub width: u32,

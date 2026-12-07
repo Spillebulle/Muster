@@ -21,8 +21,8 @@ clients - is never called by the window. Both want an interface pass, and
 until they get one they are not features. The
 **privileged engine** is not built: no raw transport, so no SYN scan, no ARP sweep,
 no passive fingerprinting and no LLDP or CDP. Neither is IPv6 sweeping.
-`README.md`'s "What is not there yet" is the user-facing list and is kept
-honest.
+The README has no "not there yet" list (STYLE-GUIDE §17.1, the owner,
+2026-12-07).
 
 Everything below is still the decided shape rather than a description of code
 where the two differ. Treat the "Decisions" and the invariants under
@@ -697,8 +697,8 @@ fingerprinting and LLDP all wait on the same thing — raw packet access, which
 is Npcap on Windows and `CAP_NET_RAW` on Linux — which the Linux packages now
 grant, for the ICMP echo's raw fallback, so that half of the ask is already in
 place and `build-packages.sh` argues what each capability buys. When the engine
-lands, `CAP_NET_ADMIN` joins them and the README's first "not there yet" entry
-goes.
+lands, `CAP_NET_ADMIN` joins them and `docs/installing.md`'s Linux permissions
+section says so.
 
 Cheap and unprivileged, so worth doing before that:
 
