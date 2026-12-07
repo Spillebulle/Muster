@@ -26,8 +26,8 @@
 //!   the mark beside the wordmark, and the two read as one object only if the
 //!   letters are set against the square's own measure. Setting the point size
 //!   and hoping gets it wrong by the font's ascender, which is about a third of
-//!   the height too much. The mark then takes [`MARK_PER_CAP`] of that cap and
-//!   the two are centred on one line.
+//!   the height too much. The banner then sets the cap at [`BANNER_CAP`], the
+//!   mark at [`BANNER_MARK`], and centres the two on one line.
 
 use ab_glyph_rasterizer::{Point, Rasterizer, point};
 use muster_app::art::{Image, mark};
@@ -49,12 +49,19 @@ const ARCHIVO: &[u8] = include_bytes!("../assets/Archivo.ttf");
 /// carries no glyph.
 const WORDMARK: &str = "MUSTER";
 
-/// The banner's size, Umber's, so every repository in the family shows the same
-/// shape at the same width.
-const BANNER: (u32, u32) = (1354, 461);
+/// The banner's canvas, §17.4's, the same in every repository in the family.
+const BANNER: (u32, u32) = (2400, 500);
 
-/// GitHub's social preview. §17.2 wants the banner on the dark ground here,
-/// mark and wordmark centred, and nothing else in it.
+/// The banner's mark side, cap height and gap, in pixels: §17.4's fixed
+/// numbers, which every repository shares. Nothing here is scaled to suit the
+/// name; a longer name simply takes more of the width. The gap runs from the
+/// mark's edge to the first letter's **ink**, not to its advance box.
+const BANNER_MARK: f32 = 140.0;
+const BANNER_CAP: f32 = 117.0;
+const BANNER_GAP: f32 = 54.0;
+
+/// GitHub's social preview: the dark banner scaled to this width and centred
+/// on a canvas of the dark ground (§17.4), with nothing else in it.
 const SOCIAL: (u32, u32) = (1280, 640);
 
 /// The icon sizes §17.4 lists, which are also the sizes the `.ico` carries.
@@ -114,23 +121,17 @@ const SIDEBAR_GAP: f32 = 22.0;
 /// Tracking, in pixels, at a 64 px em. Negative: the wordmark is set tight.
 const TRACKING_AT_64: f32 = -2.0;
 
-/// The mark's side, as a multiple of the wordmark's cap height.
+/// The mark's side, as a multiple of the wordmark's cap height, for the
+/// installer's banner, which has to fit its group to a 193 px block.
 ///
 /// Not one. A square exactly as tall as the caps reads as *smaller* than them,
 /// because the letters carry overshoot on their round tops and the eye measures
-/// a solid block against a row of strokes. Umber's banner sets the mark a sixth
-/// again over the caps and every repository in the family follows it, so the
-/// number is here rather than in the two places that lay the row out.
+/// a solid block against a row of strokes. §17.4's 140 over 117.
 const MARK_PER_CAP: f32 = 1.2;
 
 /// The space between the mark and the first letter, as a fraction of the cap
-/// height. Of the cap rather than of the mark, so that making the mark taller
-/// moves the mark alone and not the air beside it.
+/// height, for the installer's banner. §17.4's 54 over 117.
 const GAP_FRACTION: f32 = 0.46;
-
-/// How much of the banner's width the mark and wordmark together may occupy.
-/// The rest is the margin §17.4 calls generous.
-const CONTENT_FRACTION: f32 = 0.68;
 
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -159,10 +160,9 @@ fn main() {
         &images.join("banner-paper.png"),
         &banner(w, h, Palette::light()),
     );
-    let (w, h) = SOCIAL;
     write_png(
         &images.join("social-preview.png"),
-        &banner(w, h, Palette::dark()),
+        &social(&banner(w, h, Palette::dark()), Palette::dark()),
     );
 
     // The Windows installer's artwork. Two BMPs, because that is what WiX
@@ -177,44 +177,81 @@ fn main() {
 }
 
 /// The banner: the mark beside the wordmark, centred on the theme's backdrop.
+///
+/// Fixed numbers (§17.4): the mark, the cap height and the gap are the same in
+/// every repository, and the group is centred on its ink, so the last letter's
+/// side bearing does not leave it leaning left.
 fn banner(width: u32, height: u32, palette: Palette) -> Image {
     let mut image = Image::filled(width, height, palette.backdrop);
 
-    // §17.4 asks for the pair centred with generous margin, and the height
-    // alone cannot deliver that: "MUSTER" is six wide letters, so a mark sized
-    // off the height fills the frame edge to edge and the margin disappears.
-    // The width is therefore the other constraint, and the smaller of the two
-    // wins. Measuring at a probe size and scaling is what makes it one
-    // calculation rather than a guess per banner size.
-    const PROBE: f32 = 100.0;
-    let probe = Font::new(PROBE).expect("Archivo is a variable font with a wght axis");
-    let probe_total = PROBE * MARK_PER_CAP + PROBE * GAP_FRACTION + probe.width(WORDMARK);
-
-    // A third of the height is the mark's share, so the height constrains the
-    // mark and the width constrains the pair.
-    let cap = (height as f32 * 0.34 / MARK_PER_CAP)
-        .min(PROBE * (width as f32 * CONTENT_FRACTION) / probe_total)
-        .round();
-    let side = (cap * MARK_PER_CAP).round();
-    let gap = cap * GAP_FRACTION;
-
-    let font = Font::new(cap).expect("Archivo is a variable font with a wght axis");
-    let text = font.width(WORDMARK);
-    let total = side + gap + text;
+    let font = Font::new(BANNER_CAP).expect("Archivo is a variable font with a wght axis");
+    let (ink_left, ink_right) = font.ink_span(WORDMARK);
+    let total = BANNER_MARK + BANNER_GAP + (ink_right - ink_left);
 
     let x = ((width as f32 - total) / 2.0).round();
-    let y = ((height as f32 - side) / 2.0).round();
+    let y = ((height as f32 - BANNER_MARK) / 2.0).round();
 
-    stamp(&mut image, x, y, side, palette);
+    stamp(&mut image, x, y, BANNER_MARK, palette);
     // The mark stands taller than the caps, so the two share a centre line
     // rather than a top edge: the cap band is centred on the same middle the
     // square is, which is the baseline one half cap below it.
-    let baseline = (height as f32 / 2.0 + cap / 2.0).round();
-    font.draw(WORDMARK, x + side + gap, baseline, |px, py, coverage| {
+    let baseline = (height as f32 / 2.0 + BANNER_CAP / 2.0).round();
+    let pen = x + BANNER_MARK + BANNER_GAP - ink_left;
+    font.draw(WORDMARK, pen, baseline, |px, py, coverage| {
         image.blend(px, py, palette.text_strong, coverage)
     });
 
     image
+}
+
+/// The social preview: `banner` scaled to the preview's width and centred on
+/// the theme's backdrop.
+fn social(banner: &Image, palette: Palette) -> Image {
+    let (w, h) = SOCIAL;
+    let scaled_h = (banner.height as f32 * w as f32 / banner.width as f32).round() as u32;
+    let scaled = downscale(banner, w, scaled_h);
+    let mut out = Image::filled(w, h, palette.backdrop);
+    let top = ((h - scaled_h) / 2) as usize;
+    for row in 0..scaled_h as usize {
+        let src = row * w as usize * 4;
+        let dst = (top + row) * w as usize * 4;
+        out.pixels[dst..dst + w as usize * 4]
+            .copy_from_slice(&scaled.pixels[src..src + w as usize * 4]);
+    }
+    out
+}
+
+/// Area-averaging resample of an opaque image to a smaller size: each output
+/// pixel is the mean of the source pixels it covers, weighted by overlap.
+fn downscale(src: &Image, width: u32, height: u32) -> Image {
+    let sx = src.width as f32 / width as f32;
+    let sy = src.height as f32 / height as f32;
+    let mut out = Image::new(width, height);
+    for oy in 0..height {
+        let (y0, y1) = (oy as f32 * sy, (oy + 1) as f32 * sy);
+        for ox in 0..width {
+            let (x0, x1) = (ox as f32 * sx, (ox + 1) as f32 * sx);
+            let mut acc = [0.0f32; 4];
+            let mut weight = 0.0;
+            for iy in y0.floor() as u32..(y1.ceil() as u32).min(src.height) {
+                let wy = (y1.min(iy as f32 + 1.0) - y0.max(iy as f32)).max(0.0);
+                for ix in x0.floor() as u32..(x1.ceil() as u32).min(src.width) {
+                    let wx = (x1.min(ix as f32 + 1.0) - x0.max(ix as f32)).max(0.0);
+                    let k = wx * wy;
+                    let i = ((iy * src.width + ix) * 4) as usize;
+                    for (a, p) in acc.iter_mut().zip(&src.pixels[i..i + 4]) {
+                        *a += *p as f32 * k;
+                    }
+                    weight += k;
+                }
+            }
+            let i = ((oy * width + ox) * 4) as usize;
+            for (o, a) in out.pixels[i..i + 4].iter_mut().zip(acc) {
+                *o = (a / weight).round().clamp(0.0, 255.0) as u8;
+            }
+        }
+    }
+    out
 }
 
 /// The installer's banner: light where MSI writes, dark where the mark goes.
@@ -378,6 +415,24 @@ impl Font {
             .metrics(self.size, &self.location)
             .cap_height
             .unwrap_or_else(|| self.ppem() * 0.72)
+    }
+
+    /// Where the run's ink starts and stops, in pixels from the pen's origin.
+    ///
+    /// Measured by rasterising rather than from glyph bounds, so it is the ink
+    /// a reader sees, side bearings and all.
+    fn ink_span(&self, text: &str) -> (f32, f32) {
+        let (mut lo, mut hi) = (i32::MAX, i32::MIN);
+        self.draw(text, 0.0, 0.0, |px, _, coverage| {
+            if coverage > 1.0 / 255.0 {
+                lo = lo.min(px);
+                hi = hi.max(px + 1);
+            }
+        });
+        if lo > hi {
+            return (0.0, self.width(text));
+        }
+        (lo as f32, hi as f32)
     }
 
     /// The run's total advance, in pixels.

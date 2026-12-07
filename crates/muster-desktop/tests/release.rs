@@ -119,12 +119,29 @@ const ASSETS: &[&str] = &[
     "muster-{v}-aarch64-unknown-linux-gnu.tar.gz",
 ];
 
+/// The files the README's download table links, one per system and
+/// architecture. The house spec (STYLE-GUIDE 17.1) puts the other shapes of
+/// the same build (`.msi`, `.zip`, `.tar.gz`, the Flatpak bundle) on the
+/// release page only, so the README links these and no more of `ASSETS`.
+const README_ASSETS: &[&str] = &[
+    "muster-setup-{v}-x64.exe",
+    "muster-setup-{v}-arm64.exe",
+    "muster_{v}_amd64.deb",
+    "muster_{v}_arm64.deb",
+    "muster-{v}-1.x86_64.rpm",
+    "muster-{v}-1.aarch64.rpm",
+    "muster-bin-{v}-1-x86_64.pkg.tar.zst",
+    "Muster-{v}-x86_64.AppImage",
+    "Muster-{v}-aarch64.AppImage",
+];
+
 fn readme() -> String {
     let path = repo_root().join("README.md");
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("reading {}: {e}", path.display()))
 }
 
-/// The README links to each file of *this* version's release.
+/// The README links to each file of *this* version's release that its table
+/// carries.
 ///
 /// A per-file download link cannot be written once and left alone: GitHub's
 /// permanent `releases/latest/download/<name>` form needs the filename to be
@@ -142,11 +159,11 @@ fn the_readme_links_to_every_file_of_this_release() {
     // with the links rather than left to be noticed: a table of 0.0.6 files
     // under the words "Muster 0.0.5" is the kind of wrong that gets believed.
     assert!(
-        text.contains(&format!("**Muster {version}.**")),
-        "README.md's Installing section does not say `**Muster {version}.**`, so \
+        text.contains(&format!("**Muster {version}**")),
+        "README.md's Download section does not say `**Muster {version}**`, so \
          it names a different release from the one it links to"
     );
-    for asset in ASSETS {
+    for asset in README_ASSETS {
         let name = asset.replace("{v}", version);
         let link =
             format!("https://github.com/Spillebulle/muster/releases/download/v{version}/{name}");

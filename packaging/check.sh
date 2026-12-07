@@ -172,7 +172,7 @@ grep -qF 'Signed-By: $keyring' packaging/linux/build-packages.sh || \
 if grep -q '\$deb/usr/share/keyrings' packaging/linux/build-packages.sh; then
     fail "the .deb ships a file in /usr/share/keyrings, which every application would own"
 fi
-grep -qF "$apt_keyring" README.md || fail "README.md's apt instructions do not use $apt_keyring"
+grep -qF "$apt_keyring" docs/installing.md || fail "docs/installing.md's apt instructions do not use $apt_keyring"
 ok "the .deb ships its key as $deb_key and its postinst shares it at $apt_keyring"
 
 arch_key=/usr/share/muster/spillebulle-archive.asc
