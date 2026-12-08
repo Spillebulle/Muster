@@ -3,7 +3,7 @@
 The notes for each version are what the GitHub release publishes, verbatim.
 Newest first.
 
-## 0.0.17
+## 0.0.18
 
 Added
 

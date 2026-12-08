@@ -156,7 +156,8 @@ check_rpm() {
 
     rm "$repo"
     touch "$repo.disabled"
-    rpm -i --nodeps "$package"
+    # rpm 6 (Fedora 45) refuses an unsigned file by default; dnf only warns.
+    rpm -i --nodeps --nosignature "$package"
     [ ! -e "$repo" ] || fail "$repo.disabled was not honoured"
     ok "the .disabled marker is honoured"
 }
