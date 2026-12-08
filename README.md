@@ -23,8 +23,9 @@
 
 ## Install
 
-| System | After downloading |
+| System | Install |
 |---|---|
+| Windows, Linux, with [Brokey](https://github.com/Spillebulle/Brokey) | Search for Muster and choose Install |
 | Ubuntu, Debian, Mint | `sudo apt install ./muster_0.0.18_amd64.deb` |
 | Fedora, openSUSE | `sudo dnf install ./muster-0.0.18-1.x86_64.rpm` |
 | Arch, CachyOS | `sudo pacman -U ./muster-bin-0.0.18-1-x86_64.pkg.tar.zst` |
