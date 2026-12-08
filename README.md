@@ -11,24 +11,24 @@
 
 ## Download
 
-**Muster 0.0.16** · [All files and checksums](https://github.com/Spillebulle/muster/releases/latest)
+**Muster 0.0.17** · [All files and checksums](https://github.com/Spillebulle/muster/releases/latest)
 
 | System | x86-64 | ARM64 |
 |---|---|---|
-| Windows | [Installer](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster-setup-0.0.16-x64.exe) | [Installer](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster-setup-0.0.16-arm64.exe) |
-| Debian, Ubuntu, Mint | [`.deb`](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster_0.0.16_amd64.deb) | [`.deb`](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster_0.0.16_arm64.deb) |
-| Fedora, RHEL, openSUSE | [`.rpm`](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster-0.0.16-1.x86_64.rpm) | [`.rpm`](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster-0.0.16-1.aarch64.rpm) |
-| Arch, CachyOS | [`.pkg.tar.zst`](https://github.com/Spillebulle/muster/releases/download/v0.0.16/muster-bin-0.0.16-1-x86_64.pkg.tar.zst) | |
-| Any other Linux | [AppImage](https://github.com/Spillebulle/muster/releases/download/v0.0.16/Muster-0.0.16-x86_64.AppImage) | [AppImage](https://github.com/Spillebulle/muster/releases/download/v0.0.16/Muster-0.0.16-aarch64.AppImage) |
+| Windows | [Installer](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster-setup-0.0.17-x64.exe) | [Installer](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster-setup-0.0.17-arm64.exe) |
+| Debian, Ubuntu, Mint | [`.deb`](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster_0.0.17_amd64.deb) | [`.deb`](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster_0.0.17_arm64.deb) |
+| Fedora, RHEL, openSUSE | [`.rpm`](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster-0.0.17-1.x86_64.rpm) | [`.rpm`](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster-0.0.17-1.aarch64.rpm) |
+| Arch, CachyOS | [`.pkg.tar.zst`](https://github.com/Spillebulle/muster/releases/download/v0.0.17/muster-bin-0.0.17-1-x86_64.pkg.tar.zst) | |
+| Any other Linux | [AppImage](https://github.com/Spillebulle/muster/releases/download/v0.0.17/Muster-0.0.17-x86_64.AppImage) | [AppImage](https://github.com/Spillebulle/muster/releases/download/v0.0.17/Muster-0.0.17-aarch64.AppImage) |
 
 ## Install
 
 | System | After downloading |
 |---|---|
-| Ubuntu, Debian, Mint | `sudo apt install ./muster_0.0.16_amd64.deb` |
-| Fedora, openSUSE | `sudo dnf install ./muster-0.0.16-1.x86_64.rpm` |
-| Arch, CachyOS | `sudo pacman -U ./muster-bin-0.0.16-1-x86_64.pkg.tar.zst` |
-| Any other Linux | `chmod +x Muster-0.0.16-x86_64.AppImage`, then open it |
+| Ubuntu, Debian, Mint | `sudo apt install ./muster_0.0.17_amd64.deb` |
+| Fedora, openSUSE | `sudo dnf install ./muster-0.0.17-1.x86_64.rpm` |
+| Arch, CachyOS | `sudo pacman -U ./muster-bin-0.0.17-1-x86_64.pkg.tar.zst` |
+| Any other Linux | `chmod +x Muster-0.0.17-x86_64.AppImage`, then open it |
 | Windows | Open the installer |
 
 The packages add the [Spillebulle archive](https://github.com/Spillebulle/packages) as they install, so your system's

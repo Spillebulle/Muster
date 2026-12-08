@@ -15,7 +15,7 @@ The `.deb`, the `.rpm` and the Arch package add the
 usual system update carries Muster along with everything else. On Arch, CachyOS, EndeavourOS and Manjaro the package
 adds a `[spillebulle]` repository to `/etc/pacman.conf`, after your distribution's own. Nothing to configure.
 
-To add the archive first and install from it, or on a machine that installed Muster before 0.0.9 (0.0.16 on Arch):
+To add the archive first and install from it, or on a machine that installed Muster before 0.0.9 (0.0.17 on Arch):
 
 Debian, Ubuntu, Mint and Pop!_OS:
 
